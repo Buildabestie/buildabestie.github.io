@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build a Bestie</title>
+<style>
+:root{--ink:#182338;--soft:#5A6478;--paper:#F3F2ED;--card:#fff;--coral:#B33F2B;--line:#d9d7d0;--teal:#1F5B52}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 -apple-system,system-ui,sans-serif}
+main{max-width:420px;margin:0 auto;padding:24px 20px 60px}
+h1,h2,.serif{font-family:Georgia,serif;font-weight:500;margin:0 0 10px}
+section{display:none}section.on{display:block}
+input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;margin:4px 0 12px;background:var(--card);color:var(--ink)}
+input[type=checkbox]{width:auto;margin:0 8px 0 0}
+label{display:block;font-size:14px;margin:6px 0}
+button{width:100%;padding:13px;border:0;border-radius:10px;background:var(--coral);color:#fff;font-size:16px;margin-top:10px;cursor:pointer}
+button.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+button.on{border:2px solid var(--teal);background:#E4F0EC}
+button.link{background:none;color:var(--soft);text-decoration:underline;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+.small{font-size:13px;color:var(--soft)}
+.chip{display:inline-block;width:auto;padding:8px 14px;margin:0 6px 6px 0;border-radius:20px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-size:14px}
+.chip.on{border-color:var(--coral);background:#FBE7E1}
+.scatter{display:grid;grid-template-columns:1fr 1fr;gap:28px 12px;margin:30px 0;text-align:center;font-family:Georgia,serif}
+.scatter b{display:block;font-size:48px;font-weight:400}
+.scatter div:nth-child(1){transform:rotate(-7deg)}.scatter div:nth-child(2){transform:translateY(20px) rotate(6deg)}
+.scatter div:nth-child(3){transform:rotate(5deg)}.scatter div:nth-child(4){transform:translateY(16px) rotate(-5deg)}
+#chat{max-height:280px;overflow-y:auto}
+#chat p{margin:8px 0}
+#msg{margin:0 0 12px;color:var(--coral)}
+</style>
+</head>
+<body>
+<main>
+<div class="serif">Build a Bestie ♡</div>
+<p class="small">Private test: invited emails only.</p>
+<p id="msg" role="status"></p>
+
+<section id="welcome">
+  <h1>Your first friends in Dublin.</h1>
+  <div class="scatter"><div><b>☕</b>Coffee ♡</div><div><b>🎟️</b>Gig night ♡</div><div><b>📖</b>Book club ♡</div><div><b>👟</b>Long walks ♡</div></div>
+  <label for="email">Your email</label>
+  <input id="email" type="email" autocomplete="email">
+  <button id="send">Email me a sign-in link</button>
+  <div class="card"><h2>How it works</h2>1. Tell us what you like<br>2. Meet your group of four<br>3. Vote on a plan and go</div>
+  <button class="link" data-go="rules">House rules and privacy</button>
+</section>
+
+<section id="rules">
+  <h2>House rules ♡</h2>
+  <div class="card">18+ only.<br>Be kind and respectful.<br>Meet in public places.<br>Show up, or tell your group you can't.<br>No selling or spamming.<br>Don't share others' messages or photos.<br>Report anyone who makes you uncomfortable.</div>
+  <div class="card"><h2>Privacy (test version)</h2><span class="small">We store your email, profile, group, votes, messages, blocks and reports with Supabase in Ireland. Your group sees your first name, age, interests and friend type. The app owner can see stored data to run the test and handle reports. You can delete your account at any time; reports you made or received are kept for safety. A full privacy policy will be added before public launch.</span></div>
+  <button class="alt" id="back">Back</button>
+</section>
+
+<section id="profile">
+  <h2>About you</h2>
+  <label for="name">First name</label><input id="name" maxlength="40">
+  <label for="age">Age</label><input id="age" type="number" min="18" max="99">
+  <label>Pick at least 3 interests</label><div id="interests"></div>
+  <label for="availability">When are you free?</label><select id="availability"><option>Weekday evenings</option><option>Weekend days</option><option>Weekend evenings</option></select>
+  <label for="budget">Budget</label><select id="budget"><option>Low</option><option>Medium</option><option>Higher</option></select>
+  <label for="friend">Looking for</label><select id="friend"><option>Casual hangouts</option><option>Deep conversations</option><option>Active/outdoorsy</option><option>Party crew</option></select>
+  <label><input type="checkbox" id="lgbtq">I'm LGBTQ+ and agree to this being stored, so I'm only grouped with others who ticked it (optional)</label>
+  <label><input type="checkbox" id="woman">I'm a woman</label>
+  <label><input type="checkbox" id="agree">I agree to the house rules and privacy note</label>
+  <button class="link" data-go="rules">Read them</button>
+  <button id="save">Save</button>
+</section>
+
+<section id="home">
+  <h2 id="hello"></h2>
+  <p id="status">Ready to meet your people?</p>
+  <button id="find">Find my group</button>
+  <button class="alt" id="edit">Edit profile</button>
+  <button class="link" data-go="rules">House rules and privacy</button>
+  <button class="link signout">Sign out</button>
+  <button class="link delete">Delete my account</button>
+</section>
+
+<section id="group">
+  <h2>Your group ♡</h2>
+  <div class="card"><b>Vote on the plan</b><div id="plans"></div><p id="winner" class="serif"></p></div>
+  <div class="card"><span class="small">Icebreaker</span><br>What's your favourite spot in Dublin?</div>
+  <div class="card"><div id="chat"></div><label for="text" class="small">Message</label><input id="text" maxlength="1000"><button id="post">Send</button></div>
+  <p class="small">Meet in public, tell someone where you're going and keep your address private.</p>
+  <div id="members"></div>
+  <div class="card" id="reportbox" hidden>
+    <b id="reportwho"></b>
+    <select id="reason"><option>Harassment or bullying</option><option>Fake profile</option><option>Made me feel unsafe</option><option>Spam or selling</option><option>Something else</option></select>
+    <input id="details" maxlength="1000" placeholder="Details (optional)">
+    <button id="sendreport">Send report</button>
+    <p class="small">Reports are not watched live. In an emergency call 112 or 999.</p>
+  </div>
+  <button class="alt" id="leave">Leave group</button>
+  <button class="link signout">Sign out</button>
+  <button class="link delete">Delete my account</button>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const db = supabase.createClient("https://eyybktseiiygpkkyvdfq.supabase.co", "sb_publishable_5SceP6eH27B3X-gqGICw2Q_iNllmtTy");
+const $ = id => document.getElementById(id);
+const INTERESTS = ["Hiking","Live music","Board games","Cooking","Museums","Bouldering","Karaoke","Coffee","Running","Photography","Reading","Dancing"];
+let user = null, me = null, chosen = new Set(), timer = null, current = "welcome", previous = "welcome", reporting = null, names = {};
+
+function show(id){
+  if(id === "rules") previous = current;
+  current = id;
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === id));
+}
+const say = t => $("msg").textContent = t || "";
+function el(tag, text, cls){ const e = document.createElement(tag); if(text) e.textContent = text; if(cls) e.className = cls; return e; }
+function ok(res){ if(res.error){ say(res.error.message); throw res.error; } return res.data; }
+
+INTERESTS.forEach(i => {
+  const b = el("button", i, "chip"); b.type = "button"; b.dataset.v = i;
+  b.onclick = () => { chosen.has(i) ? chosen.delete(i) : chosen.add(i); b.classList.toggle("on"); };
+  $("interests").appendChild(b);
+});
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => show(b.dataset.go));
+$("back").onclick = () => show(previous);
+
+$("send").onclick = async () => {
+  const email = $("email").value.trim();
+  if(!email) return say("Enter your email.");
+  ok(await db.auth.signInWithOtp({ email, options:{ emailRedirectTo: location.origin + location.pathname } }));
+  say("Check your email and tap the link.");
+};
+
+function fillProfile(){
+  if(!me) return;
+  $("name").value = me.name; $("age").value = me.age; $("availability").value = me.availability;
+  $("budget").value = me.budget; $("friend").value = me.friend_type; $("lgbtq").checked = me.lgbtq;
+  $("woman").checked = $("agree").checked = true;
+  chosen = new Set(me.interests);
+  document.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", chosen.has(c.dataset.v)));
+}
+$("edit").onclick = () => { fillProfile(); say(); show("profile"); };
+$("save").onclick = async () => {
+  const name = $("name").value.trim(), age = Number($("age").value);
+  if(!name || age < 18 || age > 99 || chosen.size < 3 || !$("woman").checked || !$("agree").checked)
+    return say("Add your name, age (18+), 3 interests and tick both boxes.");
+  const row = { name, age, interests:[...chosen], availability:$("availability").value, budget:$("budget").value, friend_type:$("friend").value, lgbtq:$("lgbtq").checked };
+  const res = me ? await db.from("profiles").update(row).eq("id", user.id) : await db.from("profiles").insert({ ...row, id:user.id });
+  if(res.error) return say(res.error.code === "42501" ? "This email isn't on the test invite list." : res.error.message);
+  say(); await load();
+};
+
+$("find").onclick = async () => {
+  const result = ok(await db.rpc("find_group"));
+  say(result === "waiting" ? "You're on the list. A group forms when four women match." : "");
+  await load();
+};
+
+async function load(){
+  clearInterval(timer);
+  if(!user){ show("welcome"); return; }
+  me = ok(await db.from("profiles").select("*").eq("id", user.id).maybeSingle());
+  if(!me){ show("profile"); return; }
+  const mine = ok(await db.from("group_members").select("group_id").eq("user_id", user.id).maybeSingle());
+  if(mine){ show("group"); await refresh(mine.group_id); $("post").onclick = () => post(mine.group_id); $("plans").dataset.group = mine.group_id; }
+  else {
+    show("home");
+    $("hello").textContent = "Hi " + me.name + " ♡";
+    $("status").textContent = me.waiting ? "Waiting for your group. This page checks by itself." : "Ready to meet your people?";
+    $("find").hidden = me.waiting;
+  }
+  timer = setInterval(async () => {
+    if(current === "group") await refresh($("plans").dataset.group);
+    else if(current === "home" && me.waiting){
+      const found = (await db.from("group_members").select("group_id").eq("user_id", user.id).maybeSingle()).data;
+      if(found){ say(); load(); }
+    }
+  }, 5000);
+}
+
+async function refresh(gid){
+  const [group, votes, members, messages] = (await Promise.all([
+    db.from("groups").select("plans").eq("id", gid).single(),
+    db.from("votes").select("user_id,choice"),
+    db.rpc("my_group_members"),
+    db.from("messages").select("user_id,body").order("id", { ascending:false }).limit(100)
+  ])).map(ok);
+  const counts = group.plans.map((_, i) => votes.filter(v => v.choice === i).length);
+  const own = votes.find(v => v.user_id === user.id);
+  $("plans").replaceChildren(...group.plans.map((p, i) => {
+    const b = el("button", p.name + " · " + p.budget + " · " + counts[i] + (counts[i] === 1 ? " vote" : " votes"), "alt" + (own && own.choice === i ? " on" : ""));
+    b.onclick = async () => { ok(await db.from("votes").upsert({ user_id:user.id, group_id:gid, choice:i })); refresh(gid); };
+    return b;
+  }));
+  $("winner").textContent = votes.length ? (votes.length > members.length ? "♡ Winner: " : "Leading: ") + group.plans[counts.indexOf(Math.max(...counts))].name : "";
+  names = Object.fromEntries(members.map(m => [m.id, m.name])); names[user.id] = "You";
+  $("chat").replaceChildren(...messages.reverse().map(m => { const p = el("p"); p.append(el("b", (names[m.user_id] || "Former member") + ": "), m.body); return p; }));
+  $("members").replaceChildren(...members.map(m => {
+    const card = el("div", "", "card");
+    card.append(el("b", m.name + ", " + m.age), el("div", m.friend_type + " · " + m.interests.join(", "), "small"));
+    const report = el("button", "Report", "alt"), block = el("button", "Block", "alt");
+    report.onclick = () => { reporting = m; $("reportwho").textContent = "Report " + m.name; $("reportbox").hidden = false; $("reportbox").scrollIntoView(); };
+    block.onclick = async () => {
+      if(!confirm("Block " + m.name + "? You won't see each other's messages or be matched again.")) return;
+      ok(await db.from("blocks").insert({ blocker:user.id, blocked:m.id }));
+      say(m.name + " is blocked. You can also leave the group."); refresh(gid);
+    };
+    card.append(report, block);
+    return card;
+  }));
+}
+
+async function post(gid){
+  const body = $("text").value.trim();
+  if(!body) return;
+  ok(await db.from("messages").insert({ group_id:gid, user_id:user.id, body }));
+  $("text").value = ""; refresh(gid);
+}
+$("sendreport").onclick = async () => {
+  ok(await db.from("reports").insert({ reporter:user.id, reported:reporting.id, reason:$("reason").value, details:$("details").value.trim() || null }));
+  $("reportbox").hidden = true; $("details").value = ""; say("Report sent."); window.scrollTo(0,0);
+};
+$("leave").onclick = async () => { if(confirm("Leave this group?")){ ok(await db.rpc("leave_group")); say(); load(); } };
+document.querySelectorAll(".signout").forEach(b => b.onclick = async () => { await db.auth.signOut(); location.reload(); });
+document.querySelectorAll(".delete").forEach(b => b.onclick = async () => {
+  if(!confirm("Delete your account and messages for good?")) return;
+  ok(await db.rpc("delete_account")); await db.auth.signOut({ scope:"local" }); location.reload();
+});
+
+db.auth.onAuthStateChange((event, session) => {
+  const next = session ? session.user : null;
+  if(event !== "INITIAL_SESSION" && (next && next.id) === (user && user.id)) return;
+  user = next;
+  setTimeout(load, 0);
+});
+</script>
+</body>
+</html>
