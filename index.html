@@ -82,6 +82,7 @@ button.link{background:none;color:var(--soft);text-decoration:underline;font-siz
 
 <section id="group">
   <h2>Your group ♡</h2>
+  <div class="card"><b>What you have in common</b><div id="common"></div></div>
   <div class="card"><b>Vote on the plan</b><div id="plans"></div><p id="winner" class="serif"></p></div>
   <div class="card"><span class="small">Icebreaker</span><br>What's your favourite spot in Dublin?</div>
   <div class="card"><div id="chat"></div><label for="text" class="small">Message</label><input id="text" maxlength="1000"><button id="post">Send</button></div>
@@ -208,6 +209,13 @@ async function refresh(gid){
   $("winner").textContent = votes.length ? (votes.length > members.length ? "♡ Winner: " : "Leading: ") + group.plans[counts.indexOf(Math.max(...counts))].name : "";
   names = Object.fromEntries(members.map(m => [m.id, m.name])); names[user.id] = "You";
   $("chat").replaceChildren(...messages.reverse().map(m => { const p = el("p"); p.append(el("b", (names[m.user_id] || "Former member") + ": "), m.body); return p; }));
+  $("common").replaceChildren(...members.map(m => {
+    const shared = [...(me.personality || []).filter(v => (m.personality || []).includes(v)), ...me.interests.filter(v => m.interests.includes(v))];
+    if(me.friend_type === m.friend_type) shared.push(m.friend_type);
+    const p = el("p");
+    p.append("With ", el("b", m.name), ": " + (shared.length ? shared.join(", ") : "something new to discover"));
+    return p;
+  }));
   $("members").replaceChildren(...members.map(m => {
     const card = el("div", "", "card");
     card.append(el("b", m.name + ", " + m.age), el("div", (m.personality || []).join(" · "), "small"), el("div", m.friend_type + " · " + m.interests.join(", "), "small"));
