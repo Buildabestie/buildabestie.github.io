@@ -161,3 +161,4 @@ grant execute on function public.find_group(), public.my_group_members(), public
 alter table public.profiles add column personality text[] not null default '{}' check (cardinality(personality) <= 10);
 -- Also applied: my_group_members() returns personality, and find_group() scores shared traits x2
 -- (see the add_personality migration in Supabase).
+-- strict_age_and_personality: in find_group(), every pair in a group must be within 3 years and share a personality trait.
