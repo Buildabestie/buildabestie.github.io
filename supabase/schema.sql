@@ -156,3 +156,8 @@ revoke execute on function public.find_group(), public.my_group_members(), publi
 grant execute on function public.find_group(), public.my_group_members(), public.leave_group(), public.delete_account() to authenticated;
 
 -- Add testers: insert into public.invites (email) values ('friend@example.com');
+
+-- Personality (added 29 Dec 2026)
+alter table public.profiles add column personality text[] not null default '{}' check (cardinality(personality) <= 10);
+-- Also applied: my_group_members() returns personality, and find_group() scores shared traits x2
+-- (see the add_personality migration in Supabase).

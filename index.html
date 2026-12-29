@@ -50,7 +50,7 @@ button.link{background:none;color:var(--soft);text-decoration:underline;font-siz
 <section id="rules">
   <h2>House rules ♡</h2>
   <div class="card">18+ only.<br>Be kind and respectful.<br>Meet in public places.<br>Show up, or tell your group you can't.<br>No selling or spamming.<br>Don't share others' messages or photos.<br>Report anyone who makes you uncomfortable.</div>
-  <div class="card"><h2>Privacy (test version)</h2><span class="small">We store your email, profile, group, votes, messages, blocks and reports with Supabase in Ireland. Your group sees your first name, age, interests and friend type. The app owner can see stored data to run the test and handle reports. You can delete your account at any time; reports you made or received are kept for safety. A full privacy policy will be added before public launch.</span></div>
+  <div class="card"><h2>Privacy (test version)</h2><span class="small">We store your email, profile, group, votes, messages, blocks and reports with Supabase in Ireland. Your group sees your first name, age, personality, interests and friend type. The app owner can see stored data to run the test and handle reports. You can delete your account at any time; reports you made or received are kept for safety. A full privacy policy will be added before public launch.</span></div>
   <button class="alt" id="back">Back</button>
 </section>
 
@@ -58,7 +58,8 @@ button.link{background:none;color:var(--soft);text-decoration:underline;font-siz
   <h2>About you</h2>
   <label for="name">First name</label><input id="name" maxlength="40">
   <label for="age">Age</label><input id="age" type="number" min="18" max="99">
-  <label>Pick at least 3 interests</label><div id="interests"></div>
+  <label>Your personality (pick at least 1)</label><div id="personality"></div>
+  <label>Interests (pick 3 or more)</label><div id="interests"></div>
   <label for="availability">When are you free?</label><select id="availability"><option>Weekday evenings</option><option>Weekend days</option><option>Weekend evenings</option></select>
   <label for="budget">Budget</label><select id="budget"><option>Low</option><option>Medium</option><option>Higher</option></select>
   <label for="friend">Looking for</label><select id="friend"><option>Casual hangouts</option><option>Deep conversations</option><option>Active/outdoorsy</option><option>Party crew</option></select>
@@ -103,7 +104,7 @@ button.link{background:none;color:var(--soft);text-decoration:underline;font-siz
 const db = supabase.createClient("https://eyybktseiiygpkkyvdfq.supabase.co", "sb_publishable_5SceP6eH27B3X-gqGICw2Q_iNllmtTy");
 const $ = id => document.getElementById(id);
 const INTERESTS = ["Hiking","Live music","Board games","Cooking","Museums","Bouldering","Karaoke","Coffee","Running","Photography","Reading","Dancing"];
-let user = null, me = null, chosen = new Set(), timer = null, current = "welcome", previous = "welcome", reporting = null, names = {};
+let user = null, me = null, chosen = new Set(), traits = new Set(), timer = null, current = "welcome", previous = "welcome", reporting = null, names = {};
 
 function show(id){
   if(id === "rules") previous = current;
@@ -114,11 +115,23 @@ const say = t => $("msg").textContent = t || "";
 function el(tag, text, cls){ const e = document.createElement(tag); if(text) e.textContent = text; if(cls) e.className = cls; return e; }
 function ok(res){ if(res.error){ say(res.error.message); throw res.error; } return res.data; }
 
-INTERESTS.forEach(i => {
-  const b = el("button", i, "chip"); b.type = "button"; b.dataset.v = i;
-  b.onclick = () => { chosen.has(i) ? chosen.delete(i) : chosen.add(i); b.classList.toggle("on"); };
-  $("interests").appendChild(b);
-});
+const TRAITS = ["Outgoing","Introvert","Ambivert","Life of the party","Bookworm","Homebody","Adventurous","Creative","Chill","Planner","Spontaneous","Good listener"];
+function chips(list, box, set){
+  list.forEach(v => {
+    const b = el("button", v, "chip"); b.type = "button"; b.dataset.v = v;
+    b.setAttribute("aria-pressed", "false");
+    b.onclick = () => {
+      if(set.has(v)) set.delete(v);
+      else if(box === "personality" && set.size >= 10) return say("Pick up to 10.");
+      else set.add(v);
+      mark(b, set.has(v));
+    };
+    $(box).appendChild(b);
+  });
+}
+function mark(b, on){ b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }
+chips(INTERESTS, "interests", chosen);
+chips(TRAITS, "personality", traits);
 document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => show(b.dataset.go));
 $("back").onclick = () => show(previous);
 
@@ -134,15 +147,17 @@ function fillProfile(){
   $("name").value = me.name; $("age").value = me.age; $("availability").value = me.availability;
   $("budget").value = me.budget; $("friend").value = me.friend_type; $("lgbtq").checked = me.lgbtq;
   $("woman").checked = $("agree").checked = true;
-  chosen = new Set(me.interests);
-  document.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", chosen.has(c.dataset.v)));
+  chosen.clear(); me.interests.forEach(v => chosen.add(v));
+  traits.clear(); (me.personality || []).forEach(v => traits.add(v));
+  document.querySelectorAll("#interests .chip").forEach(c => mark(c, chosen.has(c.dataset.v)));
+  document.querySelectorAll("#personality .chip").forEach(c => mark(c, traits.has(c.dataset.v)));
 }
 $("edit").onclick = () => { fillProfile(); say(); show("profile"); };
 $("save").onclick = async () => {
   const name = $("name").value.trim(), age = Number($("age").value);
-  if(!name || age < 18 || age > 99 || chosen.size < 3 || !$("woman").checked || !$("agree").checked)
-    return say("Add your name, age (18+), 3 interests and tick both boxes.");
-  const row = { name, age, interests:[...chosen], availability:$("availability").value, budget:$("budget").value, friend_type:$("friend").value, lgbtq:$("lgbtq").checked };
+  if(!name || age < 18 || age > 99 || chosen.size < 3 || traits.size < 1 || !$("woman").checked || !$("agree").checked)
+    return say("Add your name, age (18+), a personality trait, 3 interests and tick both boxes.");
+  const row = { name, age, interests:[...chosen], personality:[...traits], availability:$("availability").value, budget:$("budget").value, friend_type:$("friend").value, lgbtq:$("lgbtq").checked };
   const res = me ? await db.from("profiles").update(row).eq("id", user.id) : await db.from("profiles").insert({ ...row, id:user.id });
   if(res.error) return say(res.error.code === "42501" ? "This email isn't on the test invite list." : res.error.message);
   say(); await load();
@@ -195,7 +210,7 @@ async function refresh(gid){
   $("chat").replaceChildren(...messages.reverse().map(m => { const p = el("p"); p.append(el("b", (names[m.user_id] || "Former member") + ": "), m.body); return p; }));
   $("members").replaceChildren(...members.map(m => {
     const card = el("div", "", "card");
-    card.append(el("b", m.name + ", " + m.age), el("div", m.friend_type + " · " + m.interests.join(", "), "small"));
+    card.append(el("b", m.name + ", " + m.age), el("div", (m.personality || []).join(" · "), "small"), el("div", m.friend_type + " · " + m.interests.join(", "), "small"));
     const report = el("button", "Report", "alt"), block = el("button", "Block", "alt");
     report.onclick = () => { reporting = m; $("reportwho").textContent = "Report " + m.name; $("reportbox").hidden = false; $("reportbox").scrollIntoView(); };
     block.onclick = async () => {
