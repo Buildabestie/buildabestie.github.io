@@ -40,6 +40,7 @@ button.link{background:none;color:var(--soft);text-decoration:underline;font-siz
 <section id="welcome">
   <h1>Your first friends in Dublin.</h1>
   <div class="scatter"><div><b>☕</b>Coffee ♡</div><div><b>🎟️</b>Gig night ♡</div><div><b>📖</b>Book club ♡</div><div><b>👟</b>Long walks ♡</div></div>
+  <button id="google" class="alt" hidden>Continue with Google</button>
   <label for="email">Your email</label>
   <input id="email" type="email" autocomplete="email">
   <button id="send">Email me a sign-in link</button>
@@ -135,6 +136,11 @@ chips(INTERESTS, "interests", chosen);
 chips(TRAITS, "personality", traits);
 document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => show(b.dataset.go));
 $("back").onclick = () => show(previous);
+
+const URL_ = "https://eyybktseiiygpkkyvdfq.supabase.co", KEY = "sb_publishable_5SceP6eH27B3X-gqGICw2Q_iNllmtTy";
+// The Google button only appears once Google sign-in is switched on in Supabase
+fetch(URL_ + "/auth/v1/settings", { headers:{ apikey:KEY } }).then(r => r.json()).then(s => { $("google").hidden = !(s.external && s.external.google); }).catch(() => {});
+$("google").onclick = async () => ok(await db.auth.signInWithOAuth({ provider:"google", options:{ redirectTo: location.origin + location.pathname } }));
 
 $("send").onclick = async () => {
   const email = $("email").value.trim();
