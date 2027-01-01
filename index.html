@@ -67,6 +67,7 @@ button.link{background:none;color:var(--soft);text-decoration:underline;font-siz
   <label><input type="checkbox" id="agree">I agree to the house rules and privacy note</label>
   <button class="link" data-go="rules">Read them</button>
   <button id="save">Save</button>
+  <p id="saveerror" role="alert" style="color:var(--coral)"></p>
 </section>
 
 <section id="home">
@@ -151,7 +152,8 @@ $("edit").onclick = () => { fillProfile(); say(); show("profile"); };
 $("save").onclick = async () => {
   const name = $("name").value.trim(), age = Number($("age").value);
   if(!name || age < 18 || age > 99 || chosen.size < 3 || traits.size < 1 || !$("woman").checked || !$("agree").checked)
-    return say("Add your name, age (18+), a personality trait, 3 interests and tick both boxes.");
+    return $("saveerror").textContent = "Add your name, age (18+), a personality trait and 3 interests, then tick \"I'm a woman\" and \"I agree\".";
+  $("saveerror").textContent = "";
   const row = { name, age, interests:[...chosen], personality:[...traits], availability:$("availability").value, budget:$("budget").value, friend_type:$("friend").value, lgbtq:$("lgbtq").checked };
   const res = me ? await db.from("profiles").update(row).eq("id", user.id) : await db.from("profiles").insert({ ...row, id:user.id });
   if(res.error) return say(res.error.code === "42501" ? "This email can't create a profile yet." : res.error.message);
