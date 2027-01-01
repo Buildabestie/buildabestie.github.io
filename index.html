@@ -38,19 +38,18 @@ button.link{background:none;color:var(--soft);text-decoration:underline;font-siz
 
 <section id="welcome">
   <h1>Your first friends in Dublin.</h1>
+  <p>Women 18+ get matched into a group of four, vote on a plan and meet up.</p>
   <div class="scatter"><div><b>☕</b>Coffee ♡</div><div><b>🎟️</b>Gig night ♡</div><div><b>📖</b>Book club ♡</div><div><b>👟</b>Long walks ♡</div></div>
-  <button id="google" class="alt" hidden>Continue with Google</button>
-  <label for="email">Your email</label>
-  <input id="email" type="email" autocomplete="email">
-  <button id="send">Email me a sign-in link</button>
+  <button id="google">Continue with Google</button>
   <div class="card"><h2>How it works</h2>1. Tell us what you like<br>2. Meet your group of four<br>3. Vote on a plan and go</div>
   <button class="link" data-go="rules">House rules and privacy</button>
+  <p class="small"><a href="privacy.html">Privacy policy</a></p>
 </section>
 
 <section id="rules">
   <h2>House rules ♡</h2>
   <div class="card">18+ only.<br>Be kind and respectful.<br>Meet in public places.<br>Show up, or tell your group you can't.<br>No selling or spamming.<br>Don't share others' messages or photos.<br>Report anyone who makes you uncomfortable.</div>
-  <div class="card"><h2>Privacy</h2><span class="small">We store your email, profile, group, votes, messages, blocks and reports with Supabase in Ireland. If you sign in with Google, we also receive your name, email and profile picture from Google. Your group sees your first name, age, personality, interests and friend type. The app owner can see stored data to run the app and handle reports. You can delete your account at any time; reports you made or received are kept for safety.</span></div>
+  <div class="card"><h2>Privacy</h2><span class="small">We store your email, profile, group, votes, messages, blocks and reports with Supabase in Ireland. If you sign in with Google, we also receive your name, email and profile picture from Google. Your group sees your first name, age, personality, interests and friend type. The app owner can see stored data to run the app and handle reports. You can delete your account at any time; reports you made or received are kept for safety. <a href="privacy.html">Read the full privacy policy</a>.</span></div>
   <button class="alt" id="back">Back</button>
 </section>
 
@@ -136,17 +135,7 @@ chips(TRAITS, "personality", traits);
 document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => show(b.dataset.go));
 $("back").onclick = () => show(previous);
 
-const URL_ = "https://eyybktseiiygpkkyvdfq.supabase.co", KEY = "sb_publishable_5SceP6eH27B3X-gqGICw2Q_iNllmtTy";
-// The Google button only appears once Google sign-in is switched on in Supabase
-fetch(URL_ + "/auth/v1/settings", { headers:{ apikey:KEY } }).then(r => r.json()).then(s => { $("google").hidden = !(s.external && s.external.google); }).catch(() => {});
 $("google").onclick = async () => ok(await db.auth.signInWithOAuth({ provider:"google", options:{ redirectTo: location.origin + location.pathname } }));
-
-$("send").onclick = async () => {
-  const email = $("email").value.trim();
-  if(!email) return say("Enter your email.");
-  ok(await db.auth.signInWithOtp({ email, options:{ emailRedirectTo: location.origin + location.pathname } }));
-  say("Check your email and tap the link.");
-};
 
 function fillProfile(){
   if(!me) return;
@@ -165,7 +154,7 @@ $("save").onclick = async () => {
     return say("Add your name, age (18+), a personality trait, 3 interests and tick both boxes.");
   const row = { name, age, interests:[...chosen], personality:[...traits], availability:$("availability").value, budget:$("budget").value, friend_type:$("friend").value, lgbtq:$("lgbtq").checked };
   const res = me ? await db.from("profiles").update(row).eq("id", user.id) : await db.from("profiles").insert({ ...row, id:user.id });
-  if(res.error) return say(res.error.code === "42501" ? "This email isn't on the invite list." : res.error.message);
+  if(res.error) return say(res.error.code === "42501" ? "This email can't create a profile yet." : res.error.message);
   say(); await load();
 };
 
