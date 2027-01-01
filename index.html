@@ -26,6 +26,7 @@ button.link{background:none;color:var(--soft);text-decoration:underline;font-siz
 .scatter b{display:block;font-size:48px;font-weight:400}
 .scatter div:nth-child(1){transform:rotate(-7deg)}.scatter div:nth-child(2){transform:translateY(20px) rotate(6deg)}
 .scatter div:nth-child(3){transform:rotate(5deg)}.scatter div:nth-child(4){transform:translateY(16px) rotate(-5deg)}
+.scatter.mini{grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 30px;font-size:13px}.scatter.mini b{font-size:32px}
 #chat{max-height:280px;overflow-y:auto}
 #chat p{margin:8px 0}
 #msg{margin:0 0 12px;color:var(--coral)}
@@ -48,6 +49,7 @@ button.link{background:none;color:var(--soft);text-decoration:underline;font-siz
 
 <section id="rules">
   <h2>House rules ♡</h2>
+  <div class="scatter mini" aria-hidden="true"><div><b>🤝</b>Be kind ♡</div><div><b>📍</b>Public spots ♡</div><div><b>⏰</b>Show up ♡</div><div><b>🔒</b>Stay safe ♡</div></div>
   <div class="card">18+ only.<br>Be kind and respectful.<br>Meet in public places.<br>Show up, or tell your group you can't.<br>No selling or spamming.<br>Don't share others' messages or photos.<br>Report anyone who makes you uncomfortable.</div>
   <div class="card"><h2>Privacy</h2><span class="small">We store your email, profile, group, votes, messages, blocks and reports with Supabase in Ireland. If you sign in with Google, we also receive your name, email and profile picture from Google. Your group sees your first name, age, personality, interests and friend type. The app owner can see stored data to run the app and handle reports. You can delete your account at any time; reports you made or received are kept for safety. <a href="privacy.html">Read the full privacy policy</a>.</span></div>
   <button class="alt" id="back">Back</button>
@@ -55,6 +57,7 @@ button.link{background:none;color:var(--soft);text-decoration:underline;font-siz
 
 <section id="profile">
   <h2>About you</h2>
+  <div class="scatter mini" aria-hidden="true"><div><b>🎧</b>Your taste ♡</div><div><b>🌷</b>Your vibe ♡</div><div><b>🗓️</b>Your time ♡</div><div><b>💌</b>Your people ♡</div></div>
   <label for="name">First name</label><input id="name" maxlength="40">
   <label for="age">Age</label><input id="age" type="number" min="18" max="99">
   <label>Your personality (pick at least 1)</label><div id="personality"></div>
@@ -75,6 +78,7 @@ button.link{background:none;color:var(--soft);text-decoration:underline;font-siz
   <p id="status">Ready to meet your people?</p>
   <button id="find">Find my group</button>
   <button class="alt" id="edit">Edit profile</button>
+  <div class="scatter" aria-hidden="true"><div><b>🧁</b>Brunch ♡</div><div><b>🎨</b>Paint night ♡</div><div><b>🌊</b>Sea walks ♡</div><div><b>🍿</b>Movie date ♡</div></div>
   <button class="link" data-go="rules">House rules and privacy</button>
   <button class="link signout">Sign out</button>
   <button class="link delete">Delete my account</button>
@@ -82,6 +86,7 @@ button.link{background:none;color:var(--soft);text-decoration:underline;font-siz
 
 <section id="group">
   <h2>Your group ♡</h2>
+  <div class="scatter mini" aria-hidden="true"><div><b>🥂</b>Cheers ♡</div><div><b>📸</b>Memories ♡</div><div><b>💬</b>Chats ♡</div><div><b>✨</b>Plans ♡</div></div>
   <div class="card"><b>What you have in common</b><div id="common"></div></div>
   <div class="card"><b>Vote on the plan</b><div id="plans"></div><p id="winner" class="serif"></p></div>
   <div class="card"><span class="small">Icebreaker</span><br>What's your favourite spot in Dublin?</div>
