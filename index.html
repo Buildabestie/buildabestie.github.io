@@ -34,7 +34,6 @@ button.link{background:none;color:var(--soft);text-decoration:underline;font-siz
 <body>
 <main>
 <div class="serif">Build a Bestie ♡</div>
-<p class="small">Private test: invited emails only.</p>
 <p id="msg" role="status"></p>
 
 <section id="welcome">
@@ -51,7 +50,7 @@ button.link{background:none;color:var(--soft);text-decoration:underline;font-siz
 <section id="rules">
   <h2>House rules ♡</h2>
   <div class="card">18+ only.<br>Be kind and respectful.<br>Meet in public places.<br>Show up, or tell your group you can't.<br>No selling or spamming.<br>Don't share others' messages or photos.<br>Report anyone who makes you uncomfortable.</div>
-  <div class="card"><h2>Privacy (test version)</h2><span class="small">We store your email, profile, group, votes, messages, blocks and reports with Supabase in Ireland. Your group sees your first name, age, personality, interests and friend type. The app owner can see stored data to run the test and handle reports. You can delete your account at any time; reports you made or received are kept for safety. A full privacy policy will be added before public launch.</span></div>
+  <div class="card"><h2>Privacy</h2><span class="small">We store your email, profile, group, votes, messages, blocks and reports with Supabase in Ireland. If you sign in with Google, we also receive your name, email and profile picture from Google. Your group sees your first name, age, personality, interests and friend type. The app owner can see stored data to run the app and handle reports. You can delete your account at any time; reports you made or received are kept for safety.</span></div>
   <button class="alt" id="back">Back</button>
 </section>
 
@@ -166,7 +165,7 @@ $("save").onclick = async () => {
     return say("Add your name, age (18+), a personality trait, 3 interests and tick both boxes.");
   const row = { name, age, interests:[...chosen], personality:[...traits], availability:$("availability").value, budget:$("budget").value, friend_type:$("friend").value, lgbtq:$("lgbtq").checked };
   const res = me ? await db.from("profiles").update(row).eq("id", user.id) : await db.from("profiles").insert({ ...row, id:user.id });
-  if(res.error) return say(res.error.code === "42501" ? "This email isn't on the test invite list." : res.error.message);
+  if(res.error) return say(res.error.code === "42501" ? "This email isn't on the invite list." : res.error.message);
   say(); await load();
 };
 
