@@ -77,7 +77,9 @@ button.link{background:none;color:var(--soft);text-decoration:underline;font-siz
   <h2 id="hello"></h2>
   <p id="status">Ready to meet your people?</p>
   <button id="find">Find my group</button>
-  <button class="alt" id="edit">Edit profile</button>
+  <div class="card" id="next" hidden><h2>What happens next</h2>1. We wait for 3 more women who match you<br>2. Your group of four appears here<br>3. You vote on a plan and chat<p class="small">We don't send notifications yet, so check back here.</p></div>
+  <button class="alt" id="edit">Change my answers</button>
+  <h2 style="margin-top:32px;text-align:center">Things you could do together</h2>
   <div class="scatter" aria-hidden="true"><div><b>🧁</b>Brunch ♡</div><div><b>🎨</b>Paint night ♡</div><div><b>🌊</b>Sea walks ♡</div><div><b>🍿</b>Movie date ♡</div></div>
   <button class="link" data-go="rules">House rules and privacy</button>
   <button class="link signout">Sign out</button>
@@ -181,7 +183,8 @@ async function load(){
   else {
     show("home");
     $("hello").textContent = "Hi " + me.name + " ♡";
-    $("status").textContent = me.waiting ? "Waiting for your group. This page checks by itself." : "Ready to meet your people?";
+    $("status").textContent = me.waiting ? "You're on the list! Nothing else to do for now." : "One step left: tap Find my group.";
+    $("next").hidden = !me.waiting;
     $("find").hidden = me.waiting;
   }
   timer = setInterval(async () => {
