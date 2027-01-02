@@ -39,10 +39,10 @@ button.link{background:none;color:var(--soft);text-decoration:underline;font-siz
 
 <section id="welcome">
   <h1>Your first friends in Dublin.</h1>
-  <p>Women 18+ get matched into a group of four, vote on a plan and meet up.</p>
+  <p>Women 18+ get matched into a group of four, get a plan and meet up.</p>
   <div class="scatter"><div><b>☕</b>Coffee ♡</div><div><b>🎟️</b>Gig night ♡</div><div><b>📖</b>Book club ♡</div><div><b>👟</b>Long walks ♡</div></div>
   <button id="google">Continue with Google</button>
-  <div class="card"><h2>How it works</h2>1. Tell us what you like<br>2. Meet your group of four<br>3. Vote on a plan and go</div>
+  <div class="card"><h2>How it works</h2>1. Tell us what you like<br>2. Meet your group of four<br>3. Get your plan and go</div>
   <button class="link" data-go="rules">House rules and privacy</button>
   <p class="small"><a href="privacy.html">Privacy policy</a></p>
 </section>
@@ -51,7 +51,7 @@ button.link{background:none;color:var(--soft);text-decoration:underline;font-siz
   <h2>House rules ♡</h2>
   <div class="scatter mini" aria-hidden="true"><div><b>🤝</b>Be kind ♡</div><div><b>📍</b>Public spots ♡</div><div><b>⏰</b>Show up ♡</div><div><b>🔒</b>Stay safe ♡</div></div>
   <div class="card">18+ only.<br>Be kind and respectful.<br>Meet in public places.<br>Show up, or tell your group you can't.<br>No selling or spamming.<br>Don't share others' messages or photos.<br>Report anyone who makes you uncomfortable.</div>
-  <div class="card"><h2>Privacy</h2><span class="small">We store your email, profile, group, votes, messages, blocks and reports with Supabase in Ireland. If you sign in with Google, we also receive your name, email and profile picture from Google. Your group sees your first name, age, personality, interests and friend type. The app owner can see stored data to run the app and handle reports. You can delete your account at any time; reports you made or received are kept for safety. <a href="privacy.html">Read the full privacy policy</a>.</span></div>
+  <div class="card"><h2>Privacy</h2><span class="small">We store your email, profile, group, messages, blocks and reports with Supabase in Ireland. If you sign in with Google, we also receive your name, email and profile picture from Google. Your group sees your first name, age, personality, interests and friend type. The app owner can see stored data to run the app and handle reports. You can delete your account at any time; reports you made or received are kept for safety. <a href="privacy.html">Read the full privacy policy</a>.</span></div>
   <button class="alt" id="back">Back</button>
 </section>
 
@@ -77,7 +77,7 @@ button.link{background:none;color:var(--soft);text-decoration:underline;font-siz
   <h2 id="hello"></h2>
   <p id="status">Ready to meet your people?</p>
   <button id="find">Find my group</button>
-  <div class="card" id="next" hidden><h2>What happens next</h2>1. We wait for 3 more women who match you<br>2. Your group of four appears here<br>3. You vote on a plan and chat<p class="small">We don't send notifications yet, so check back here.</p></div>
+  <div class="card" id="next" hidden><h2>What happens next</h2>1. We wait for 3 more women who match you<br>2. Your group of four appears here<br>3. You get a plan and chat<p class="small">We don't send notifications yet, so check back here.</p></div>
   <button class="alt" id="edit">Change my answers</button>
   <h2 style="margin-top:32px;text-align:center">Things you could do together</h2>
   <div class="scatter" aria-hidden="true"><div><b>🧁</b>Brunch ♡</div><div><b>🎨</b>Paint night ♡</div><div><b>🌊</b>Sea walks ♡</div><div><b>🍿</b>Movie date ♡</div></div>
@@ -90,7 +90,7 @@ button.link{background:none;color:var(--soft);text-decoration:underline;font-siz
   <h2>Your group ♡</h2>
   <div class="scatter mini" aria-hidden="true"><div><b>🥂</b>Cheers ♡</div><div><b>📸</b>Memories ♡</div><div><b>💬</b>Chats ♡</div><div><b>✨</b>Plans ♡</div></div>
   <div class="card"><b>What you have in common</b><div id="common"></div></div>
-  <div class="card"><b>Vote on the plan</b><div id="plans"></div><p id="winner" class="serif"></p></div>
+  <div class="card"><span class="small">Your plan ♡</span><p id="plan" class="serif" style="font-size:22px;margin:4px 0"></p></div>
   <div class="card"><span class="small">Icebreaker</span><br>What's your favourite spot in Dublin?</div>
   <div class="card"><div id="chat"></div><label for="text" class="small">Message</label><input id="text" maxlength="1000"><button id="post">Send</button></div>
   <p class="small">Meet in public, tell someone where you're going and keep your address private.</p>
@@ -179,7 +179,7 @@ async function load(){
   me = ok(await db.from("profiles").select("*").eq("id", user.id).maybeSingle());
   if(!me){ show("profile"); return; }
   const mine = ok(await db.from("group_members").select("group_id").eq("user_id", user.id).maybeSingle());
-  if(mine){ show("group"); await refresh(mine.group_id); $("post").onclick = () => post(mine.group_id); $("plans").dataset.group = mine.group_id; }
+  if(mine){ show("group"); await refresh(mine.group_id); $("post").onclick = () => post(mine.group_id); $("plan").dataset.group = mine.group_id; }
   else {
     show("home");
     $("hello").textContent = "Hi " + me.name + " ♡";
@@ -188,7 +188,7 @@ async function load(){
     $("find").hidden = me.waiting;
   }
   timer = setInterval(async () => {
-    if(current === "group") await refresh($("plans").dataset.group);
+    if(current === "group") await refresh($("plan").dataset.group);
     else if(current === "home" && me.waiting){
       const found = (await db.from("group_members").select("group_id").eq("user_id", user.id).maybeSingle()).data;
       if(found){ say(); load(); }
@@ -197,20 +197,12 @@ async function load(){
 }
 
 async function refresh(gid){
-  const [group, votes, members, messages] = (await Promise.all([
+  const [group, members, messages] = (await Promise.all([
     db.from("groups").select("plans").eq("id", gid).single(),
-    db.from("votes").select("user_id,choice"),
     db.rpc("my_group_members"),
     db.from("messages").select("user_id,body").order("id", { ascending:false }).limit(100)
   ])).map(ok);
-  const counts = group.plans.map((_, i) => votes.filter(v => v.choice === i).length);
-  const own = votes.find(v => v.user_id === user.id);
-  $("plans").replaceChildren(...group.plans.map((p, i) => {
-    const b = el("button", p.name + " · " + p.budget + " · " + counts[i] + (counts[i] === 1 ? " vote" : " votes"), "alt" + (own && own.choice === i ? " on" : ""));
-    b.onclick = async () => { ok(await db.from("votes").upsert({ user_id:user.id, group_id:gid, choice:i })); refresh(gid); };
-    return b;
-  }));
-  $("winner").textContent = votes.length ? (votes.length > members.length ? "♡ Winner: " : "Leading: ") + group.plans[counts.indexOf(Math.max(...counts))].name : "";
+  $("plan").textContent = group.plans[0].name + " · " + group.plans[0].budget + " budget";
   names = Object.fromEntries(members.map(m => [m.id, m.name])); names[user.id] = "You";
   $("chat").replaceChildren(...messages.reverse().map(m => { const p = el("p"); p.append(el("b", (names[m.user_id] || "Former member") + ": "), m.body); return p; }));
   $("common").replaceChildren(...members.map(m => {

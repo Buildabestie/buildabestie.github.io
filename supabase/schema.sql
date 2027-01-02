@@ -162,3 +162,5 @@ alter table public.profiles add column personality text[] not null default '{}' 
 -- Also applied: my_group_members() returns personality, and find_group() scores shared traits x2
 -- (see the add_personality migration in Supabase).
 -- strict_age_and_personality: in find_group(), every pair in a group must be within 3 years and share a personality trait.
+
+-- 2 Jan 2027: voting removed. find_group now stores one random plan matching shared interests (migration one_random_plan).
