@@ -42,6 +42,7 @@ button.link{background:none;color:var(--soft);text-decoration:underline;font-siz
   <p>Women 18+ get matched into a group of four, get a plan and meet up.</p>
   <div class="scatter"><div><b>☕</b>Coffee ♡</div><div><b>🎟️</b>Gig night ♡</div><div><b>📖</b>Book club ♡</div><div><b>👟</b>Long walks ♡</div></div>
   <button id="google">Continue with Google</button>
+  <p class="small" style="text-align:center">No profile photo needed ♡</p>
   <div class="card"><h2>How it works</h2>1. Tell us what you like<br>2. Meet your group of four<br>3. Get your plan and go</div>
   <button class="link" data-go="rules">House rules and privacy</button>
   <p class="small"><a href="privacy.html">Privacy policy</a></p>
@@ -58,6 +59,7 @@ button.link{background:none;color:var(--soft);text-decoration:underline;font-siz
 <section id="profile">
   <h2>About you</h2>
   <div class="scatter mini" aria-hidden="true"><div><b>🎧</b>Your taste ♡</div><div><b>🌷</b>Your vibe ♡</div><div><b>🗓️</b>Your time ♡</div><div><b>💌</b>Your people ♡</div></div>
+  <p class="small">No profile photo needed. Your group never sees your Google picture. ♡</p>
   <label for="name">First name</label><input id="name" maxlength="40">
   <label for="age">Age</label><input id="age" type="number" min="18" max="99">
   <label>Your personality (pick at least 1)</label><div id="personality"></div>
@@ -69,7 +71,7 @@ button.link{background:none;color:var(--soft);text-decoration:underline;font-siz
   <label><input type="checkbox" id="woman">I'm a woman</label>
   <label><input type="checkbox" id="agree">I agree to the house rules and privacy note</label>
   <button class="link" data-go="rules">Read them</button>
-  <button id="save">Save</button>
+  <button id="save">Make my profile</button>
   <p id="saveerror" role="alert" style="color:var(--coral)"></p>
 </section>
 
@@ -147,6 +149,7 @@ $("google").onclick = async () => ok(await db.auth.signInWithOAuth({ provider:"g
 
 function fillProfile(){
   if(!me) return;
+  $("save").textContent = "Save changes";
   $("name").value = me.name; $("age").value = me.age; $("availability").value = me.availability;
   $("budget").value = me.budget; $("friend").value = me.friend_type; $("lgbtq").checked = me.lgbtq;
   $("woman").checked = $("agree").checked = true;
